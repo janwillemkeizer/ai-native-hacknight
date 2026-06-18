@@ -1,0 +1,118 @@
+<?xml version="1.0"?>
+<ruleset name="Scheidsrechtersaanstellingen Custom Rules"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+
+    <description>
+        Custom PMD ruleset for scheidsrechtersaanstellingen project.
+        Based on quickstart.xml with project-specific exclusions.
+    </description>
+
+    <!-- Include quickstart as base -->
+    <rule ref="rulesets/java/quickstart.xml">
+        <!-- Exclude GuardLogStatement: false positive with SLF4J parameterized logging -->
+        <exclude name="GuardLogStatement"/>
+
+        <!-- Exclude UncommentedEmptyConstructor: JPA/Hibernate requires no-arg constructors -->
+        <exclude name="UncommentedEmptyConstructor"/>
+
+        <!-- Exclude UseUtilityClass: Spring Boot main class is not a utility class -->
+        <exclude name="UseUtilityClass"/>
+    </rule>
+
+    <!-- ==========================================================================
+         Additional rules BEYOND quickstart, introduced one at a time and the
+         codebase cleaned after each, to harden toward modern/readable/maintainable
+         Java. See docs/features/042-pmd-static-analysis for the rollout.
+
+         DO NOT re-list rules that quickstart already activates. quickstart.xml turns
+         on (among others) DanglingJavadoc, UnnecessaryModifier, UselessParentheses,
+         LiteralsFirstInComparisons, PreserveStackTrace, CompareObjectsWithEquals,
+         MissingOverride, LooseCoupling, ForLoopCanBeForeach, CloseResource,
+         UseEqualsToCompareStrings, ProperLogger, UnnecessaryFullyQualifiedName,
+         UnnecessaryReturn, EmptyControlStatement, NonExhaustiveSwitch, the
+         *NamingConventions family, SimplifyBooleanReturns, SimplifyConditional,
+         UselessOverridingMethod and LogicInversion — those are already in force here.
+         A second <rule ref> to any of them makes PMD warn "referenced multiple times".
+         Only rules quickstart leaves disabled, or rules that need non-default
+         properties, belong below.
+         ========================================================================== -->
+
+    <!-- Repeated string literals should be extracted to a named constant.
+         skipAnnotations: duplicated literals inside annotations (MapStruct @Mapping
+         names, Spring Data @Query/@Param, @Cacheable SpEL) are framework-required
+         identifiers, not a code smell — only flag duplication in executable code. -->
+    <rule ref="category/java/errorprone.xml/AvoidDuplicateLiterals">
+        <properties>
+            <property name="skipAnnotations" value="true"/>
+        </properties>
+    </rule>
+
+    <!-- Flag methods that are hard to follow (default cognitive-complexity 15). -->
+    <rule ref="category/java/design.xml/CognitiveComplexity"/>
+
+    <!-- Flag combinatorial explosion of execution paths through a method (default 200). -->
+    <rule ref="category/java/design.xml/NPathComplexity"/>
+
+    <!-- Flag over-long methods/classes by non-commenting source statements (defaults 60/1500). -->
+    <rule ref="category/java/design.xml/NcssCount"/>
+
+    <!-- Flag methods with too many independent branches (default report level 10). -->
+    <rule ref="category/java/design.xml/CyclomaticComplexity"/>
+
+    <!-- GodClass: intentionally NOT enabled. Its WMC/ATFD/TCC cohesion heuristic flags
+         structural false positives on this codebase — JPA entities (e.g. Game) that cannot be
+         split without breaking Hibernate mappings, and the TimeFold AppointmentConstraintProvider
+         whose constraint methods are independent by design (TCC≈0 is correct, not a smell).
+         Method- and class-level complexity is already enforced by CognitiveComplexity and
+         CyclomaticComplexity above. Revisit with type-specific excludes if a real decomposition
+         effort is scoped. -->
+
+    <!-- TooManyMethods: intentionally NOT enabled. It directly conflicts with the extract-method
+         decomposition that CognitiveComplexity/CyclomaticComplexity drive (smaller methods = more
+         methods), and false-positives on the TimeFold AppointmentConstraintProvider (~53 constraint
+         methods by design) and Spring Data repositories (many query methods). No threshold short of
+         ~55 clears those, which would make the rule meaningless. -->
+
+    <!-- ExcessiveImports: intentionally NOT enabled. Same class-level coupling-heuristic family as
+         GodClass/TooManyMethods — it flags legitimate orchestration services that map between many
+         DTOs/entities/repositories (import count is inherent to their role, not a defect). The
+         meaningful method- and class-level complexity is already enforced above. -->
+
+    <!-- ===== Additional best-practice / correctness rules beyond quickstart (verified clean) ===== -->
+    <rule ref="category/java/bestpractices.xml/UseTryWithResources"/>
+    <rule ref="category/java/bestpractices.xml/AvoidReassigningParameters"/>
+    <rule ref="category/java/bestpractices.xml/AvoidReassigningLoopVariables"/>
+
+    <!-- ===== Readability / modern-idiom rules beyond quickstart ===== -->
+    <rule ref="category/java/codestyle.xml/ConfusingTernary"/>
+    <rule ref="category/java/codestyle.xml/PrematureDeclaration"/>
+    <rule ref="category/java/codestyle.xml/UseDiamondOperator"/>
+    <rule ref="category/java/codestyle.xml/LinguisticNaming"/>
+
+    <!-- FieldNamingConventions: quickstart leaves this off. Enable it, but exclude the SLF4J
+         logger idiom (`log`/`logger` are static-final but conventionally lowercase) and the
+         JVM-mandated serialization field names (which cannot be renamed). Setting `exclusions`
+         replaces PMD's default list, so serialVersionUID/serialPersistentFields must be restored. -->
+    <rule ref="category/java/codestyle.xml/FieldNamingConventions">
+        <properties>
+            <property name="exclusions" value="serialVersionUID,serialPersistentFields,log,logger"/>
+        </properties>
+    </rule>
+
+    <!-- ===== Simplifications beyond quickstart ===== -->
+    <rule ref="category/java/design.xml/SimplifyBooleanExpressions"/>
+    <rule ref="category/java/design.xml/CollapsibleIfStatements"/>
+    <rule ref="category/java/design.xml/AvoidDeeplyNestedIfStmts"/>
+
+    <!-- ===== Performance / string handling beyond quickstart ===== -->
+    <rule ref="category/java/performance.xml/RedundantFieldInitializer"/>
+    <rule ref="category/java/performance.xml/InefficientStringBuffering"/>
+    <rule ref="category/java/performance.xml/UseStringBufferForStringAppends"/>
+    <rule ref="category/java/performance.xml/AddEmptyString"/>
+    <!-- ConsecutiveLiteralAppends: intentionally NOT enabled. It would force cramming string
+         literals together in readme/email/CSV builders (cold paths) for negligible gain, hurting
+         readability. -->
+
+</ruleset>

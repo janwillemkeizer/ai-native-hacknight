@@ -1,0 +1,24 @@
+hooks:
+  before_plan:
+    - id: app_policy_before_plan
+      enabled: true
+      optional: false
+      extension: "app-policy"
+      command: "speckit.app-policy.validate"
+      description: "Validate project policy before planning"
+
+  after_tasks:
+    - id: app_policy_after_tasks
+      enabled: true
+      optional: false
+      extension: "app-policy"
+      command: "speckit.app-policy.validate"
+      description: "Validate generated tasks against project policy"
+
+  after_implement:
+    - id: app_policy_after_implement
+      enabled: true
+      optional: false
+      extension: "app-policy"
+      command: "speckit.app-policy.validate"
+      description: "Validate completed implementation against project policy"

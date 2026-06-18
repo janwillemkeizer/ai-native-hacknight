@@ -1,0 +1,18 @@
+{
+  "extensions": {
+    "app-policy": {
+      "version": "1.0.0",
+      "source": "local",
+      "enabled": true,
+      "priority": 1,
+      "registered_commands": {
+        "claude": [
+          "speckit.app-policy.validate",
+          "speckit.app-policy.update"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-05-22T00:00:00+00:00"
+    }
+  }
+}

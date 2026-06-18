@@ -1,0 +1,41 @@
+schema_version: "1.0"
+
+extension:
+  id: "app-policy"
+  name: "Application Policy"
+  version: "1.0.0"
+  description: "Read-only validation hooks for project Spec Kit policy"
+  author: "janwillem"
+  repository: "local"
+  license: "MIT"
+
+requires:
+  speckit_version: ">=0.6.0"
+
+provides:
+  commands:
+    - name: "speckit.app-policy.validate"
+      file: "commands/speckit.policy.validate.md"
+      description: "Validate project Spec Kit policy and drift"
+    - name: "speckit.app-policy.update"
+      file: "commands/speckit.project.update.md"
+      description: "Describe the project Spec Kit update workflow"
+
+hooks:
+  before_plan:
+    command: "speckit.app-policy.validate"
+    optional: false
+    description: "Validate project policy before planning"
+  after_tasks:
+    command: "speckit.app-policy.validate"
+    optional: false
+    description: "Validate generated tasks against project policy"
+  after_implement:
+    command: "speckit.app-policy.validate"
+    optional: false
+    description: "Validate completed implementation against project policy"
+
+tags:
+  - "project"
+  - "policy"
+  - "validation"

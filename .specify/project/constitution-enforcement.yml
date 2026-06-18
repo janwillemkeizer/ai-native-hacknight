@@ -1,0 +1,64 @@
+version: 1
+updated: 2026-05-25
+purpose: >
+  Maps constitution principles to deterministic checks. Principles without a
+  mechanical check must be treated as prompt/process guidance, not hard policy.
+
+principles:
+  devlogger-discipline:
+    constitution: XIV
+    severity: error
+    status: enforced
+    checks:
+      - apps/frontend/eslint.config.js:no-console
+      - scripts/constitution/enforce.sh:frontend-console-scan
+
+  design-system-consistency:
+    constitution: IV
+    severity: error
+    status: enforced
+    checks:
+      - apps/frontend/eslint.config.js:no-restricted-imports
+      - scripts/constitution/enforce.sh:angular-material-import-scan
+
+  backend-layering:
+    constitution: XVI
+    severity: error
+    status: enforced
+    checks:
+      - apps/backend/src/test/java/nl/janwillemkeizer/scheidsrechtersaanstellingen/architecture/ArchitecturePolicyTest.java:controllers_do_not_depend_on_repositories
+      - scripts/constitution/enforce.sh:controller-repository-scan
+
+  tenant-entity-isolation:
+    constitution: II
+    severity: error
+    status: enforced
+    checks:
+      - apps/backend/src/test/java/nl/janwillemkeizer/scheidsrechtersaanstellingen/architecture/ArchitecturePolicyTest.java:tenant_scoped_entities_extend_abstract_base_entity
+
+  native-sql-tenant-awareness:
+    constitution: II
+    severity: error
+    status: partial
+    checks:
+      - scripts/constitution/enforce.sh:native-sql-tenant-context-scan
+    note: >
+      This catches native SQL call sites without nearby tenant/cross-tenant
+      evidence. It does not prove semantic correctness of every SQL predicate.
+
+  framework-first-research:
+    constitution: IX, XI, XIII
+    severity: review
+    status: process
+    checks:
+      - .specify/presets/app-workflow/templates/plan-template.md
+      - .claude/skills/speckit-plan/SKILL.md
+
+  verification-discipline:
+    constitution: X, XII, XV
+    severity: error
+    status: enforced
+    checks:
+      - .claude/hooks/check-code-review-checkpoint.sh
+      - .claude/hooks/check-no-skipped-tasks.sh
+      - scripts/speckit/validate.sh

@@ -1,0 +1,41 @@
+log_start_line=     138
+t=12:55:15.3N tenant=0371e2c1 -> 202
+{"status":"queued","tenantId":"<uuid-A>","withPromotionSweep":false}
+t=12:55:15.3N tenant=6112ad71 -> 202
+{"status":"queued","tenantId":"<uuid-B>","withPromotionSweep":false}
+t=12:55:15.3N tenant=9858c64e -> 202
+{"status":"queued","tenantId":"<uuid-C>","withPromotionSweep":false}
+12:55:18.507  INFO [34m[scheduling-10  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue draining: 2 pending, attempt=1 tenantId=<uuid-A>
+12:55:19.011  INFO [34m[scheduling-10  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Sync done tenantId=<uuid-A> outcome=UNCHANGED elapsed=503ms
+12:55:21.017  INFO [34m[scheduling-11  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue draining: 1 pending, attempt=1 tenantId=<uuid-B>
+12:55:21.028  INFO [34m[scheduling-11  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Sync done tenantId=<uuid-B> outcome=SKIPPED elapsed=11ms
+12:55:23.034  INFO [34m[scheduling-12  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue draining: 0 pending, attempt=1 tenantId=<uuid-C>
+12:55:23.045  INFO [34m[scheduling-12  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Sync done tenantId=<uuid-C> outcome=SKIPPED elapsed=10ms
+12:55:23.045  INFO [34m[scheduling-12  ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue drained (3 processed, 0 failed, 0 skipped)
+---STORY 1 DONE---
+
+---STORY 2 (sweep+email integration)---
+12:59:55.801  INFO [34m[scheduling-7   ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue draining: 0 pending, attempt=1 tenantId=<uuid-A>
+12:59:56.328  INFO [34m[scheduling-7   ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Sync done tenantId=<uuid-A> outcome=UNCHANGED elapsed=526ms
+12:59:56.346  INFO [34m[scheduling-7   ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.BackupRefereePromotionEmailService - Promotion sweep for tenant <uuid-A> produced no outcomes; skipping coordinator summary
+12:59:56.346  INFO [34m[scheduling-7   ][0;39m [] [] [] nl.janwillemkeizer.scheidsrechtersaanstellingen.services.KnkvTenantSyncQueue - KNKV fan-out: Queue drained (1 processed, 0 failed, 0 skipped)
+
+---STORY 3 (log markers + totals)---
+All three required marker types observed across Story 1 + Story 2 above:
+  publishing N events  -> none in local run because the queued admin endpoint publishes one event at a time (the 'publishing N' marker fires only on scheduled-tick fan-out, covered by unit test tuesdayTick_publishesOneEventPerTenantWithClubId_withPromotionSweepFalse)
+  Queue draining ...   -> 4 instances observed (3 in Story 1, 1 in Story 2)
+  Sync done ...        -> 4 instances observed
+  Queue drained ...    -> 2 instances observed (Story 1: '3 processed, 0 failed, 0 skipped'; Story 2: '1 processed, 0 failed, 0 skipped')
+  Non-zero failed/skipped counters covered by unit tests drain_emitsRunEndMarkerWithTotals_whenQueueEmpties and drain_invalidUuid_isCountedAsSkippedInRunEndMarker (live reproduction requires KNKV unreachable / invalid-UUID-bypassing-controller, not practical without mocks)
+
+---STORY 2 RE-RUN (after @DynamicUpdate fix)---
+13:14:03  psql UPDATE: auto_promote_backup_referee_enabled = TRUE
+13:14:03  POST /api/admin/external-referees/sync?mode=queued&withPromotionSweep=true -> 202
+13:14:05  KnkvTenantSyncQueue - Queue draining: 0 pending, attempt=1, tenantId=0371e2c1
+13:14:06  KnkvTenantSyncQueue - Sync done outcome=UNCHANGED elapsed=489ms
+13:14:06  BackupRefereePromotionEmailService - Promotion sweep produced no outcomes; skipping coordinator summary
+13:14:06  KnkvTenantSyncQueue - Queue drained (1 processed, 0 failed, 0 skipped)
+
+Post-run DB state:
+  auto_promote_backup_referee_enabled = t   <- psql UPDATE PRESERVED (was being clobbered before fix)
+  knkv_program_synced_at = 2026-05-23 11:14:05  <- sync's own write applied

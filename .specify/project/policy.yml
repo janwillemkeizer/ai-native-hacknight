@@ -1,0 +1,45 @@
+design_system:
+  coordinator_frontend: "cdk-lucide-tokens"
+  referee_portal: "existing-surface-pattern"
+  component_library: "explicit-scope-approval-only"
+
+specs:
+  feature_root: "docs/features"
+
+testing:
+  unit_tests: "required-for-behavior-change"
+  e2e: "required-only-when-spof-defined"
+  backend: "JUnit 5 / Spring Boot"
+  frontend: "Angular test setup in repo"
+
+planning:
+  explore_required_for:
+    - specify
+    - plan
+  call_site_analysis_required_for:
+    - cache_or_shared_state
+    - method_signature_change
+    - semantic_behavior_change
+    - service_boundary_change
+    - async_processing_change
+
+code_health:
+  pattern_accretion:
+    extract_first_at_instance: 3
+    mirror_existing_pattern_tasks: "forbidden-when-two-or-more-copies-exist"
+  ts_file_budget:
+    error_lines: 600
+    legacy_offenders: "frozen-shrink-only (per-file caps in eslint.config.js)"
+    never_raise: true
+
+reviews:
+  review_task_label: "[Review]"
+  required_per_user_story_phase: true
+  accepted_checkbox_states:
+    complete:
+      - "[x]"
+      - "[X]"
+
+constitution:
+  project_owned: true
+  upstream_template_review_only: true

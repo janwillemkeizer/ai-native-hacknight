@@ -1,0 +1,20 @@
+{
+  "presets": {
+    "app-workflow": {
+      "version": "1.0.0",
+      "source": "local",
+      "enabled": true,
+      "priority": 1,
+      "registered_commands": {
+        "claude": [
+          "speckit.specify",
+          "speckit.plan",
+          "speckit.tasks",
+          "speckit.implement"
+        ]
+      },
+      "registered_skills": [],
+      "installed_at": "2026-05-22T00:00:00+00:00"
+    }
+  }
+}

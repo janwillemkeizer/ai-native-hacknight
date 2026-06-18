@@ -1,0 +1,5 @@
+upstream: https://github.com/github/spec-kit.git
+ref: main
+commit: 3b024f93
+vendor_path: vendor/spec-kit
+updated: 2026-05-22
